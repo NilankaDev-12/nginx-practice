@@ -6,16 +6,42 @@ services:
     environment:
       - APP_NAME=App1
     ports:
-      - "3001:3000"
+      - "3001:3000"   # Optional: allows direct access to app1
+    networks:
+      - node_net
+
   app2:
     build: .
     environment:
       - APP_NAME=App2
     ports:
-      - "3002:3000"
+      - "3002:3000"   # Optional
+    networks:
+      - node_net
+
   app3:
     build: .
     environment:
       - APP_NAME=App3
     ports:
-      - "3003:3000"
+      - "3003:3000"   # Optional
+    networks:
+      - node_net
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8080:80"        # Host port 8080 → container port 80
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app1
+      - app2
+      - app3
+    networks:
+      - node_net
+
+networks:
+  node_net:
+    driver: bridge
+
